@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  distDir: "../.next",
   reactStrictMode: true,
   eslint: {
     // Avoid circular JSON parsing errors inside Next worker when using ESLint 9 FlatCompat

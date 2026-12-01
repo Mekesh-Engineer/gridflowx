@@ -18,9 +18,13 @@ router = APIRouter(tags=["WebSockets"])
 @router.websocket("/ws/telemetry")
 async def websocket_telemetry_endpoint(websocket: WebSocket):
     await ws_manager.connect(websocket, channel="telemetry")
-    # Send immediate latest frame on connect
+    # Send immediate latest frame on connect wrapped in standard envelope
     initial_frame = telemetry_service.get_latest_telemetry()
-    await websocket.send_text(json.dumps(initial_frame))
+    initial_envelope = {
+        "type": "telemetry_initial",
+        "payload": initial_frame
+    }
+    await websocket.send_text(json.dumps(initial_envelope))
     try:
         while True:
             # Keep connection alive & handle incoming pings
@@ -36,6 +40,13 @@ async def websocket_telemetry_endpoint(websocket: WebSocket):
 @router.websocket("/ws/client")
 async def websocket_client_endpoint(websocket: WebSocket):
     await ws_manager.connect(websocket, channel="alerts")
+    # Send immediate latest frame on connect so dashboard hydrates without delay
+    initial_frame = telemetry_service.get_latest_telemetry()
+    initial_envelope = {
+        "type": "telemetry_initial",
+        "payload": initial_frame
+    }
+    await websocket.send_text(json.dumps(initial_envelope))
     try:
         while True:
             data = await websocket.receive_text()

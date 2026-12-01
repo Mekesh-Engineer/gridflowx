@@ -80,7 +80,7 @@ export default function UsersPage() {
             <tbody className="divide-y divide-[var(--border-primary)]/20">
               {loading ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-xs text-[var(--text-muted)]">Loading users from Firestore...</td>
+                  <td colSpan={4} className="py-8 text-center text-xs text-[var(--text-muted)]">Loading users from Supabase PostgreSQL...</td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>

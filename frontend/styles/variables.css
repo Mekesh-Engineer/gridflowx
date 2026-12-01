@@ -151,6 +151,7 @@
    ROOT VARIABLES (Dynamic Light Mode Defaults)
    ========================================================================== */
 :root {
+  --header-height: 4rem;
   /* --- 1. Brand Eco Hues --- */
   --hue-primary: 142;
   /* Green-500 #22c55e */

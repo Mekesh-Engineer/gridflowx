@@ -48,7 +48,7 @@ export function useForgotPassword() {
         setStatus('idle');
         try {
             const redirectTo = typeof window !== 'undefined'
-                ? `${window.location.origin}/login`
+                ? `${window.location.origin}/auth/callback?next=/reset-password`
                 : undefined;
             const { error: resetError } = await supabase.auth.resetPasswordForEmail(
                 email.trim(),
@@ -74,7 +74,7 @@ export function useForgotPassword() {
         setStatus('idle');
         try {
             const redirectTo = typeof window !== 'undefined'
-                ? `${window.location.origin}/login`
+                ? `${window.location.origin}/auth/callback?next=/reset-password`
                 : undefined;
             const { error: resendError } = await supabase.auth.resetPasswordForEmail(
                 email.trim(),

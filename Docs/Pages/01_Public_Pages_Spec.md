@@ -256,7 +256,7 @@ const demoRequestSchema = z.object({
 
 | Store | Usage |
 | :--- | :--- |
-| **Firebase Firestore** | `demoRequests` collection: name, email, company, phone, size, message, ip, createdAt |
+| **Supabase PostgreSQL** | `support_tickets` / `leads` table: name, email, company, phone, size, message, ip, created_at |
 
 ## 1.11 Real-Time Communication
 
@@ -485,16 +485,16 @@ const loginSchema = z.object({
 
 | Service | Responsibilities |
 | :--- | :--- |
-| **Firebase SDK** | Client-side credential validation, Firebase Auth token retrieval |
-| **FastAPI Auth core** | Server-side token validation, Custom Claims check |
-| **audit.py** | Log authentication events (success/failure) in Firestore |
+| **Supabase Auth SDK** | Client-side credential validation, GoTrue JWT session issuance |
+| **FastAPI Auth core** | Server-side token validation, Custom Claims & RBAC check |
+| **audit_service.py** | Log authentication events (success/failure) in Supabase `audit_logs` |
 
 ## 2.10 Database Integration
 
 | Store | Usage |
 | :--- | :--- |
-| **Firebase Auth** | User credential matching, session validation |
-| **Firebase Firestore** | `users` collection: Display profile, `audit_logs` collection: write events |
+| **Supabase Auth** | User credential matching, session validation |
+| **Supabase PostgreSQL** | `user_profiles` table: Display profile, `audit_logs` table: write immutable events |
 
 ## 2.11 Real-Time Communication
 
@@ -860,8 +860,8 @@ Authenticated layout with sidebar. Main content: SSO provider configuration form
 | FastAPI Backend | Response time, error rate |
 | ESP32 WebSocket | Active connections, message throughput |
 | Client WebSocket | Active connections, latency |
-| Firestore DB | Read/Write quotas, query performance |
-| AI Service | Inference latency, availability |
+| Supabase PostgreSQL DB | Connection pool, query latency, RLS overhead |
+| Ollama Cloud AI Service | Dual-model inference latency, availability |
 
 ### 90-Day Uptime Chart
 - Horizontal bar chart showing daily uptime percentage
@@ -962,7 +962,7 @@ Authenticated layout with sidebar. Main content: SSO provider configuration form
 
 | Document | Purpose |
 | :--- | :--- |
-| [10_Authentication.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/10_Authentication.md) | Firebase Authentication and Claims implementation |
-| [11_SecurityRules.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/11_SecurityRules.md) | Network-level security controls |
-| [12_Access_Control.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/12_Access_Control.md) | RBAC permission matrix |
-| [13_UI_UX_Guidelines.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/13_UI_UX_Guidelines.md) | Design system and component patterns |
+| [13_Authentication.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/13_Authentication.md) | Supabase Authentication and Claims implementation |
+| [15_Security_Rules_and_RLS.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/15_Security_Rules_and_RLS.md) | Network-level security controls & RLS |
+| [14_Access_Control_and_RBAC.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/14_Access_Control_and_RBAC.md) | RBAC permission matrix |
+| [10_UI_UX_Guidelines.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/10_UI_UX_Guidelines.md) | Design system and component patterns |

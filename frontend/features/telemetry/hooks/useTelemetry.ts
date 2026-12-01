@@ -61,6 +61,7 @@ export function useTelemetry() {
     solarCurrentA: currentFrame.solarCurrentA,
     gridPowerW: currentFrame.gridPowerW,
     gridVoltageV: currentFrame.gridVoltageV,
+    gridFrequencyHz: currentFrame.gridFrequencyHz,
     batteryVoltageV: currentFrame.batteryVoltageV,
     batteryCurrentA: currentFrame.batteryCurrentA,
     batterySoc: currentFrame.batterySoc,

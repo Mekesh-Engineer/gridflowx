@@ -22,6 +22,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
+import { motion } from "framer-motion"
+import { motionTokens } from "@/lib/motion"
+
 export interface NavMainItem {
   title: string
   url: string
@@ -63,7 +66,7 @@ export function NavMain({
               <Button
                 asChild
                 size="sm"
-                className="flex-1 h-8.5 rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-focus)] shadow-none font-semibold text-xs transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] gap-2 justify-center px-2 group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:gap-0 cursor-pointer overflow-hidden"
+                className="flex-1 h-8.5 rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-focus)] shadow-none font-semibold text-xs transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] gap-2 justify-center px-2 group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:gap-0 cursor-pointer overflow-hidden active:scale-[0.98]"
               >
                 <Link
                   href="/dashboard/operations/work-orders"
@@ -88,7 +91,7 @@ export function NavMain({
               <Button
                 size="icon"
                 variant="outline"
-                className="size-8.5 rounded-lg border-sidebar-border bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] relative cursor-pointer overflow-hidden group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:pointer-events-none"
+                className="size-8.5 rounded-lg border-sidebar-border bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 shrink-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] relative cursor-pointer overflow-hidden group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:pointer-events-none active:scale-[0.98]"
                 asChild
               >
                 <Link href="/dashboard/notifications/center" onClick={handleLinkClick}>
@@ -144,17 +147,19 @@ export function NavMain({
                       asChild
                       isActive={isActive}
                       tooltip={tooltipContent}
-                      className="group/nav-btn"
+                      className="group/nav-btn relative"
                     >
                       <Link
                         href={item.url}
                         onClick={handleLinkClick}
                         className="relative overflow-hidden group-data-[collapsible=icon]:gap-0"
                       >
-                        {/* Active Indicator Bar */}
+                        {/* Shared Spring Layout Active Pill */}
                         {isActive && (
-                          <span
-                            className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[var(--color-primary)] transition-all duration-300"
+                          <motion.span
+                            layoutId="active-sidebar-pill"
+                            transition={motionTokens.spring.snappy}
+                            className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[var(--color-primary)]"
                             aria-hidden="true"
                           />
                         )}

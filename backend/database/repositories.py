@@ -27,27 +27,27 @@ class TelemetryRepository:
         # Sync to Supabase PostgreSQL if connected
         if supabase_manager.is_connected:
             try:
-                # Transform to PostgreSQL column schema
+                # Transform to PostgreSQL column schema with complete key resilience
                 pg_record = {
                     "device_id": frame.get("deviceId", "GFX-ESP32-MASTER-01"),
                     "timestamp": frame.get("timestamp", datetime.now(timezone.utc).isoformat()),
-                    "solar_power_w": frame.get("solarPowerW", frame.get("solar_power", 0.0)),
-                    "solar_voltage_v": frame.get("solarVoltageV", frame.get("solar_voltage", 0.0)),
-                    "solar_current_a": frame.get("solarCurrentA", frame.get("solar_current", 0.0)),
-                    "load_power_w": frame.get("loadPowerW", frame.get("load_power", 0.0)),
-                    "battery_power_w": frame.get("batteryPowerW", frame.get("battery_power", 0.0)),
+                    "solar_power_w": frame.get("solarPowerW", frame.get("solarPower", frame.get("solar_power", 0.0))),
+                    "solar_voltage_v": frame.get("solarVoltageV", frame.get("solarVoltage", frame.get("solar_voltage", 0.0))),
+                    "solar_current_a": frame.get("solarCurrentA", frame.get("solarCurrent", frame.get("solar_current", 0.0))),
+                    "load_power_w": frame.get("totalLoadPowerW", frame.get("loadPowerW", frame.get("loadPower", frame.get("load_power", 0.0)))),
+                    "battery_power_w": frame.get("batteryPowerW", frame.get("batteryPower", frame.get("battery_power", 0.0))),
                     "battery_soc": frame.get("batterySoc", frame.get("battery_soc", 82.4)),
                     "battery_soh": frame.get("batterySoh", frame.get("battery_soh", 97.2)),
-                    "battery_voltage_v": frame.get("batteryVoltageV", frame.get("battery_voltage", 52.5)),
-                    "battery_current_a": frame.get("batteryCurrentA", frame.get("battery_current", 0.0)),
-                    "battery_temp_c": frame.get("batteryTempC", frame.get("battery_temp", 34.6)),
-                    "grid_voltage_v": frame.get("gridVoltageV", frame.get("grid_voltage", 230.7)),
-                    "grid_current_a": frame.get("gridCurrentA", frame.get("grid_current", 0.0)),
-                    "grid_frequency_hz": frame.get("gridFrequencyHz", frame.get("grid_frequency", 50.0)),
-                    "grid_power_w": frame.get("gridPowerW", frame.get("grid_power", 0.0)),
-                    "bus_voltage_v": frame.get("busVoltageV", frame.get("bus_voltage", 52.5)),
+                    "battery_voltage_v": frame.get("batteryVoltageV", frame.get("batteryVoltage", frame.get("battery_voltage", 52.5))),
+                    "battery_current_a": frame.get("batteryCurrentA", frame.get("batteryCurrent", frame.get("battery_current", 0.0))),
+                    "battery_temp_c": frame.get("batteryTempC", frame.get("batteryTemp", frame.get("battery_temp", 34.6))),
+                    "grid_voltage_v": frame.get("gridVoltageV", frame.get("gridVoltage", frame.get("grid_voltage", 230.7))),
+                    "grid_current_a": frame.get("gridCurrentA", frame.get("gridCurrent", frame.get("grid_current", 0.0))),
+                    "grid_frequency_hz": frame.get("gridFrequencyHz", frame.get("gridFrequency", frame.get("grid_frequency", 50.0))),
+                    "grid_power_w": frame.get("gridPowerW", frame.get("gridPower", frame.get("grid_power", 0.0))),
+                    "bus_voltage_v": frame.get("dcBusVoltageV", frame.get("busVoltageV", frame.get("bus_voltage", 52.5))),
                     "relay_states": frame.get("relayStates", frame.get("relays", [True, True, True, True, False, False, False, False])),
-                    "ambient_temp_c": frame.get("ambientTempC", frame.get("ambient_temp", 28.5)),
+                    "ambient_temp_c": frame.get("ambientTempC", frame.get("ambientTemp", frame.get("ambient_temp", 28.5))),
                     "is_islanded": frame.get("isIslanded", frame.get("is_islanded", False)),
                 }
                 supabase_manager.client.table("telemetry").insert(pg_record).execute()

@@ -66,11 +66,11 @@
 
 | KPI | Source | Alert Threshold |
 | :--- | :--- | :--- |
-| Total Tenants | Firestore tenant count | N/A |
+| Total Tenants | Supabase user/tenant count | N/A |
 | API p95 Latency | Prometheus metrics | > 500ms → amber, > 2s → red |
 | WebSocket Messages/min | Connection stats | < 1 → red (no data flow) |
 | AI Inference p95 | FastAPI metrics | > 50ms → amber |
-| DB Quota Usage | Firestore quota stats | > 85% → critical |
+| DB Quota Usage | Supabase PostgreSQL pool stats | > 85% → critical |
 | Active Users (24h) | Session count | N/A |
 | Error Rate (1h) | Prometheus counter | > 1% → red |
 | Uptime (30d) | Computed | < 99.9% → amber |
@@ -215,7 +215,7 @@
 
 | Store / Service | Usage |
 | :--- | :--- |
-| **Firebase Firestore** | `tenants` and `tenantConfigurations` collections. |
+| **Supabase PostgreSQL** | `user_profiles` and `system_configurations` tables. |
 
 ---
 
@@ -258,7 +258,7 @@
 | **Route** | `/infrastructure` |
 | **Roles** | Superadmin (L4) only |
 | **Purpose** | Server cluster health monitoring, database connection pools, container orchestration |
-| **Sections** | Server node list with health metrics, Docker container status, Firebase Firestore metrics, WebSocket server connection stats |
+| **Sections** | Server node list with health metrics, Docker container status, Supabase PostgreSQL pool metrics, WebSocket server connection stats |
 | **Components** | Server card: Hostname, CPU gauge, Memory gauge, Disk gauge, Container count, Status |
 | **API** | `GET /api/v1/platform/infrastructure/servers`, `GET /api/v1/platform/infrastructure/containers`, `POST /api/v1/platform/infrastructure/restart/:service` |
 
@@ -508,21 +508,21 @@
 
 ## 📐 Architecture Notes
 
-- Superadmin pages query across all tenant configurations in Firestore
-- Feature flags are evaluated at the middleware level and verified against custom claims
-- The backup system uses Firestore export operations and scheduled functions
-- Global search uses Firestore querying and client-side filtering
+- Superadmin pages query across all tenant configurations in Supabase PostgreSQL
+- Feature flags are evaluated at the middleware level and verified against custom JWT claims
+- The backup system uses Supabase WAL archiving and automated daily snapshots
+- Global search uses PostgreSQL full-text search (`to_tsvector`) with indexing
 - Rate limiting for search is implemented per-user (not per-IP) to prevent abuse
 
 ## 🗺️ Related Documents
 
 | Document | Purpose |
 | :--- | :--- |
-| [Pages.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Pages/Pages.md) | Original page definitions and RBAC matrix |
-| [01_Public_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Pages/01_Public_Pages_Spec.md) | Public & auth page specifications |
-| [02_Operator_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Pages/02_Operator_Pages_Spec.md) | Operator module specifications |
-| [03_Supervisor_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Pages/03_Supervisor_Pages_Spec.md) | Supervisor module specifications |
-| [04_Admin_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Pages/04_Admin_Pages_Spec.md) | Admin module specifications |
-| [04_System_Architecture.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/04_System_Architecture.md) | System architecture overview |
-| [12_Access_Control.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/12_Access_Control.md) | RBAC permission matrix |
-| [18_Performance_Benchmarking.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/18_Performance_Benchmarking.md) | Performance targets and methodology |
+| [00_Pages_Overview.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/pages/00_Pages_Overview.md) | Original page definitions and RBAC matrix |
+| [01_Public_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/pages/01_Public_Pages_Spec.md) | Public & auth page specifications |
+| [02_Operator_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/pages/02_Operator_Pages_Spec.md) | Operator module specifications |
+| [03_Supervisor_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/pages/03_Supervisor_Pages_Spec.md) | Supervisor module specifications |
+| [04_Admin_Pages_Spec.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/pages/04_Admin_Pages_Spec.md) | Admin module specifications |
+| [06_System_Architecture.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/06_System_Architecture.md) | System architecture overview |
+| [14_Access_Control_and_RBAC.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/14_Access_Control_and_RBAC.md) | RBAC permission matrix |
+| [30_Performance_Benchmarking.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/30_Performance_Benchmarking.md) | Performance targets and methodology |

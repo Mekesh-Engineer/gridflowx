@@ -449,7 +449,7 @@ function RegisterForm() {
                                 <Mail size={18} className="shrink-0 mt-0.5 text-[var(--color-primary)]" aria-hidden="true" />
                                 <div className="space-y-2 flex-1">
                                     <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                                        Check your inbox and click the verification link to activate your account. You can still access the dashboard now.
+                                        Check your inbox and click the verification link to activate and access your microgrid dashboard.
                                     </p>
                                     <button
                                         type="button"
@@ -468,12 +468,18 @@ function RegisterForm() {
                             <div className="flex flex-col gap-3 w-full">
                                 <motion.button
                                     type="button"
-                                    onClick={goToDashboard}
+                                    onClick={() => {
+                                        if (cachedUser?.emailVerified) {
+                                            goToDashboard();
+                                        } else {
+                                            router.push('/verify-email');
+                                        }
+                                    }}
                                     whileHover={{ scale: 1.01, y: -1 }}
                                     whileTap={{ scale: 0.99 }}
                                     className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-focus)] text-[var(--text-inverse)] shadow-lg shadow-[var(--color-primary)]/20 hover:shadow-[var(--color-primary)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] transition-all cursor-pointer"
                                 >
-                                    Go to Dashboard
+                                    {cachedUser?.emailVerified ? 'Go to Dashboard' : 'Verify Email Address'}
                                     <ArrowRight size={16} aria-hidden="true" />
                                 </motion.button>
                                 <Link href="/login" className="text-center text-sm text-[var(--text-muted)] hover:text-[var(--color-primary)] transition-colors">

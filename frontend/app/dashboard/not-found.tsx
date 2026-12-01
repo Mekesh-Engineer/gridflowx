@@ -1,12 +1,22 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Compass, Home, Zap, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+import { modalVariants } from '@/lib/motion';
 
 export default function DashboardNotFound() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-6 shadow-2xl">
+      <motion.div
+        variants={modalVariants}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        className="max-w-md w-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-6 shadow-2xl gpu-accelerated"
+      >
         <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
           <Compass className="w-8 h-8" />
         </div>
@@ -26,7 +36,7 @@ export default function DashboardNotFound() {
             asChild
             variant="default"
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 h-9"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 h-9 active:scale-95 transition-transform"
           >
             <Link href="/dashboard">
               <Home className="w-3.5 h-3.5" />
@@ -38,7 +48,7 @@ export default function DashboardNotFound() {
             asChild
             variant="outline"
             size="sm"
-            className="border-zinc-700 hover:bg-zinc-800 text-zinc-300 gap-1.5 h-9"
+            className="border-zinc-700 hover:bg-zinc-800 text-zinc-300 gap-1.5 h-9 active:scale-95 transition-transform"
           >
             <Link href="/dashboard/energy/bess">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
@@ -46,7 +56,7 @@ export default function DashboardNotFound() {
             </Link>
           </Button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

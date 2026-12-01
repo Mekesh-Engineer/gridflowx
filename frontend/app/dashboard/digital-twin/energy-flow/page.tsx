@@ -3,6 +3,11 @@
 import React from 'react';
 import { Zap, Sun, Battery, Radio, Layers, ArrowRight, ShieldCheck, Activity } from 'lucide-react';
 import { useTelemetryStore } from '@/features/telemetry/store/telemetry.store';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { SmoothCard } from '@/components/ui/smooth-card';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { motion } from 'framer-motion';
+import { containerVariants } from '@/lib/motion';
 
 export default function EnergyFlowPage() {
   const currentFrame = useTelemetryStore((state) => state.currentFrame);
@@ -26,10 +31,15 @@ export default function EnergyFlowPage() {
   const totalInputW = solarW + (relays[4] ? gridW : 0) + (!isBattCharging ? battPowerW : 0);
   const totalOutputW = tier1W + tier2W + tier3W + baseLoadW + (isBattCharging ? battPowerW : 0);
   const lossesW = Math.max(0.0, totalInputW - totalOutputW);
-  const efficiencyPct = totalInputW > 0 ? ((totalOutputW / totalInputW) * 100).toFixed(1) : '98.5';
+  const efficiencyNum = totalInputW > 0 ? (totalOutputW / totalInputW) * 100 : 98.5;
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 max-w-[1800px] mx-auto w-full">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="flex flex-col gap-6 p-4 md:p-6 max-w-[1800px] mx-auto w-full"
+    >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -41,17 +51,18 @@ export default function EnergyFlowPage() {
 
         <div className="flex items-center gap-3">
           <span className="text-xs font-mono text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5" /> Net Throughput: {totalInputW.toFixed(1)} W
+            <Zap className="w-3.5 h-3.5" /> Net Throughput:{' '}
+            <AnimatedNumber value={totalInputW} decimals={1} suffix=" W" />
           </span>
           <span className="text-xs font-mono text-[var(--color-primary)] font-bold bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/30 px-3 py-1.5 rounded-lg">
-            System Efficiency: {efficiencyPct}%
+            System Efficiency: <AnimatedNumber value={efficiencyNum} decimals={1} suffix="%" />
           </span>
         </div>
       </div>
 
       {/* Main Sankey Diagram Container */}
-      <div className="p-6 md:p-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-primary)]/40 min-h-[520px] flex flex-col justify-between space-y-6">
-        {/* SVG Multi-Branch Power Routing Matrix */}
+      <SmoothCard className="p-6 md:p-8 min-h-[520px] flex flex-col justify-between space-y-6">
+        {/* Multi-Branch Power Routing Matrix */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
           {/* Generation & Sources Column */}
           <div className="space-y-4">
@@ -67,7 +78,9 @@ export default function EnergyFlowPage() {
                   {currentFrame?.solarVoltageV?.toFixed(1) || '18.4'}V · {currentFrame?.solarCurrentA?.toFixed(1) || '18.6'}A
                 </p>
               </div>
-              <p className="text-xl font-extrabold text-amber-400 font-mono">{solarW.toFixed(1)} W</p>
+              <p className="text-xl font-extrabold text-amber-400 font-mono">
+                <AnimatedNumber value={solarW} decimals={1} suffix=" W" />
+              </p>
             </div>
 
             {/* Grid Intertie Source */}
@@ -82,7 +95,9 @@ export default function EnergyFlowPage() {
                   {relays[4] ? `${currentFrame?.gridFrequencyHz?.toFixed(1) || '50.0'} Hz Synced` : 'Islanded / Contact Open'}
                 </p>
               </div>
-              <p className="text-xl font-extrabold font-mono">{relays[4] ? `${gridW.toFixed(1)} W` : '0.0 W'}</p>
+              <p className="text-xl font-extrabold font-mono">
+                <AnimatedNumber value={relays[4] ? gridW : 0.0} decimals={1} suffix=" W" />
+              </p>
             </div>
 
             {/* BESS Discharge Source */}
@@ -94,7 +109,9 @@ export default function EnergyFlowPage() {
                     {currentFrame?.batterySoc?.toFixed(1)}% SoC · {battV.toFixed(1)}V
                   </p>
                 </div>
-                <p className="text-xl font-extrabold text-emerald-400 font-mono">{battPowerW.toFixed(1)} W</p>
+                <p className="text-xl font-extrabold text-emerald-400 font-mono">
+                  <AnimatedNumber value={battPowerW} decimals={1} suffix=" W" />
+                </p>
               </div>
             )}
           </div>
@@ -107,13 +124,15 @@ export default function EnergyFlowPage() {
 
             <div>
               <h3 className="text-sm font-bold text-[var(--text-primary)]">Regulated 12V DC Bus</h3>
-              <p className="text-2xl font-extrabold text-cyan-400 font-mono my-0.5">{busV.toFixed(2)} V</p>
+              <p className="text-2xl font-extrabold text-cyan-400 font-mono my-0.5">
+                <AnimatedNumber value={busV} decimals={2} suffix=" V" />
+              </p>
               <p className="text-[10px] text-[var(--text-muted)] font-mono">Hardware Ripple: &lt;15mV RMS</p>
             </div>
 
             <div className="w-full pt-3 border-t border-cyan-500/20 flex justify-between text-[11px] font-mono text-[var(--text-muted)]">
-              <span>Bus In: <strong>{totalInputW.toFixed(1)}W</strong></span>
-              <span>Bus Out: <strong>{totalOutputW.toFixed(1)}W</strong></span>
+              <span>Bus In: <strong className="text-[var(--text-primary)]">{totalInputW.toFixed(1)}W</strong></span>
+              <span>Bus Out: <strong className="text-[var(--text-primary)]">{totalOutputW.toFixed(1)}W</strong></span>
             </div>
           </div>
 
@@ -130,7 +149,9 @@ export default function EnergyFlowPage() {
                   <p className="text-xs font-bold text-emerald-400">BESS Storage Charging</p>
                   <p className="text-[10px] text-[var(--text-muted)] font-mono">{currentFrame?.batterySoc?.toFixed(1)}% SoC</p>
                 </div>
-                <p className="text-lg font-extrabold text-emerald-400 font-mono">{battPowerW.toFixed(1)} W</p>
+                <p className="text-lg font-extrabold text-emerald-400 font-mono">
+                  <AnimatedNumber value={battPowerW} decimals={1} suffix=" W" />
+                </p>
               </div>
             )}
 
@@ -142,7 +163,9 @@ export default function EnergyFlowPage() {
                 <p className="text-xs font-bold">Tier 1 Critical Loads (Ch 0)</p>
                 <p className="text-[10px] font-mono opacity-80">Security, telemetry, safety contactors</p>
               </div>
-              <p className="text-lg font-extrabold font-mono">{tier1W.toFixed(1)} W</p>
+              <p className="text-lg font-extrabold font-mono">
+                <AnimatedNumber value={tier1W} decimals={1} suffix=" W" />
+              </p>
             </div>
 
             {/* Tier 2 Important Load */}
@@ -153,7 +176,9 @@ export default function EnergyFlowPage() {
                 <p className="text-xs font-bold">Tier 2 Important Loads (Ch 1)</p>
                 <p className="text-[10px] font-mono opacity-80">Primary server, air handling</p>
               </div>
-              <p className="text-lg font-extrabold font-mono">{tier2W.toFixed(1)} W</p>
+              <p className="text-lg font-extrabold font-mono">
+                <AnimatedNumber value={tier2W} decimals={1} suffix=" W" />
+              </p>
             </div>
 
             {/* Tier 3 Flexible Load */}
@@ -164,7 +189,9 @@ export default function EnergyFlowPage() {
                 <p className="text-xs font-bold">Tier 3 Flexible Loads (Ch 2)</p>
                 <p className="text-[10px] font-mono opacity-80">HVAC booster, auxiliary heaters</p>
               </div>
-              <p className="text-lg font-extrabold font-mono">{tier3W.toFixed(1)} W</p>
+              <p className="text-lg font-extrabold font-mono">
+                <AnimatedNumber value={tier3W} decimals={1} suffix=" W" />
+              </p>
             </div>
           </div>
         </div>
@@ -175,7 +202,7 @@ export default function EnergyFlowPage() {
           <span>Core 0 Telemetry Refresh: <strong className="text-emerald-400">1.00 Hz</strong></span>
           <span>Sankey Balance Status: <strong className="text-emerald-400">CONSERVED (KCL NOMINAL)</strong></span>
         </div>
-      </div>
-    </div>
+      </SmoothCard>
+    </motion.div>
   );
 }

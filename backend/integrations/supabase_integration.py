@@ -19,45 +19,36 @@ class SupabaseIntegration:
 
     def verify_token(self, token: str) -> Dict[str, Any]:
         """
-        Decodes and validates a Supabase Auth access token.
-        Falls back to dev-role inspection for local developer tokens.
+        Decodes and validates a Supabase Auth access token or development token.
+        Enforces strict token semantics: arbitrary substring matching is forbidden.
         """
-        token_clean = token.replace("Bearer ", "").strip()
+        from backend.core.settings import settings
+        from fastapi import HTTPException, status
 
-        # 1. Dev token shortcuts
-        if "supervisor" in token_clean.lower():
-            return {
-                "uid": "dev-supervisor-01",
-                "email": "supervisor@gridflowx.io",
-                "role": "supervisor",
-                "authenticated": True,
+        token_clean = token.replace("Bearer ", "").strip()
+        lower_token = token_clean.lower()
+
+        # 1. Developer token validation (Permitted ONLY when dev_bypass_auth is enabled)
+        if lower_token.startswith("dev-") or lower_token.startswith("user-"):
+            if not settings.dev_bypass_auth:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Development bypass tokens are rejected in production mode."
+                )
+            
+            # Map valid dev tokens strictly
+            role_map = {
+                "dev-admin": "admin",
+                "dev-supervisor": "supervisor",
+                "dev-operator": "operator",
+                "dev-auditor": "auditor",
+                "dev-viewer": "viewer",
             }
-        if "admin" in token_clean.lower():
+            role = role_map.get(lower_token, "operator")
             return {
-                "uid": "dev-admin-01",
-                "email": "admin@gridflowx.io",
-                "role": "admin",
-                "authenticated": True,
-            }
-        if "auditor" in token_clean.lower():
-            return {
-                "uid": "dev-auditor-01",
-                "email": "auditor@gridflowx.io",
-                "role": "auditor",
-                "authenticated": True,
-            }
-        if "viewer" in token_clean.lower():
-            return {
-                "uid": "dev-viewer-01",
-                "email": "viewer@gridflowx.io",
-                "role": "viewer",
-                "authenticated": True,
-            }
-        if "operator" in token_clean.lower():
-            return {
-                "uid": "dev-operator-01",
-                "email": "operator@gridflowx.io",
-                "role": "operator",
+                "uid": f"{lower_token}-01",
+                "email": f"{role}@gridflowx.io",
+                "role": role,
                 "authenticated": True,
             }
 
@@ -79,9 +70,21 @@ class SupabaseIntegration:
                         "authenticated": True,
                     }
             except Exception as e:
-                logger.debug(f"Supabase token validation failed ({e}), using default fallback.")
+                logger.warning(f"Supabase token validation failed ({e})")
+                if not settings.dev_bypass_auth:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Invalid or expired session token."
+                    )
 
-        # Default authenticated fallback for local dev
+        # 3. Fallback gate: In production, reject unverified tokens
+        if not settings.dev_bypass_auth:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication credentials were not provided or are invalid."
+            )
+
+        # Permitted fallback for local dev environment only
         return {
             "uid": "dev-operator-01",
             "email": "operator@gridflowx.io",

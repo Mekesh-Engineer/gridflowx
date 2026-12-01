@@ -199,8 +199,8 @@ const createUserSchema = z.object({
 
 | Store / Service | Target | Usage |
 | :--- | :--- | :--- |
-| **Firebase Auth** | Users | Manage credential profiles, password resets, and login blocking |
-| **Firebase Firestore** | `users`, `audit_logs` | Write custom role claims metadata and insert audit events |
+| **Supabase Auth** | `auth.users` | Manage credential profiles, password resets, and session tokens |
+| **Supabase PostgreSQL** | `user_profiles`, `audit_logs` | Write custom role claims metadata and insert immutable audit events |
 
 ## 1.10 Security & RBAC
 
@@ -567,14 +567,14 @@ interface ConfigState {
 ## 📐 Architecture Notes
 
 - Admin pages use optimistic updates — UI reflects changes immediately while API confirms in background
-- User creation is offloaded to Firebase Authentication
-- Configuration changes are broadcast via WebSockets to all connected clients for immediate effect
-- Audit logs are immutable — client Firestore rules block all write and delete operations on the `audit_logs` collection
+- User creation is offloaded to Supabase GoTrue Authentication
+- Configuration changes are broadcast via WebSockets and Supabase Realtime to all connected clients for immediate effect
+- Audit logs are immutable — PostgreSQL RLS policies block all client update and delete operations on the `audit_logs` table
 
 ## 🗺️ Related Documents
 
 | Document | Purpose |
 | :--- | :--- |
-| [12_Access_Control.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/12_Access_Control.md) | RBAC permission definitions |
-| [Database_Schema.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Database_Schema.md) | User and audit log table schemas |
-| [10_Authentication.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/10_Authentication.md) | Authentication implementation |
+| [14_Access_Control_and_RBAC.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/14_Access_Control_and_RBAC.md) | RBAC permission definitions |
+| [17_Database_Schema.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/17_Database_Schema.md) | User and audit log table schemas |
+| [13_Authentication.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/13_Authentication.md) | Authentication implementation |

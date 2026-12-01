@@ -21,12 +21,10 @@ function calcStrength(password: string): StrengthResult {
 const MIN_PASSWORD_LENGTH = 8;
 
 export function useResetPassword() {
-    // Supabase delivers the reset token via URL fragment (#access_token=...)
-    // The auth callback route exchanges it into a session automatically.
     const searchParams = useSearchParams();
-    // Support both Supabase fragment-based flows and legacy oobCode query params
-    const oobCode = searchParams.get('oobCode') ?? '';
+    const code = searchParams.get('code');
     const [codeError, setCodeError] = useState<string | null>(null);
+    const [isVerifying, setIsVerifying] = useState(true);
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -39,14 +37,60 @@ export function useResetPassword() {
     const [error, setError] = useState<string | null>(null);
     const [status, setStatus] = useState<'idle' | 'error' | 'success'>('idle');
 
-    // Verify session is present (Supabase sets it from the URL hash automatically)
+    // Verify session or exchange recovery code
     useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (!session) {
-                setCodeError('Invalid or expired password reset link. Please request a new one.');
+        let mounted = true;
+
+        async function verifyRecoveryState() {
+            // 1. If direct PKCE code is provided in URL, exchange it
+            if (code) {
+                try {
+                    const { error: exchangeErr } = await supabase.auth.exchangeCodeForSession(code);
+                    if (!exchangeErr && mounted) {
+                        setIsVerifying(false);
+                        setCodeError(null);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('[useResetPassword] Direct code exchange attempt failed:', err);
+                }
+            }
+
+            // 2. Check for active session
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session && mounted) {
+                setIsVerifying(false);
+                setCodeError(null);
+                return;
+            }
+
+            // 3. Grace period for hash fragment (#access_token=...) processing
+            const timer = setTimeout(async () => {
+                if (!mounted) return;
+                const { data: { session: retrySession } } = await supabase.auth.getSession();
+                if (!retrySession && mounted) {
+                    setCodeError('Invalid or expired password reset link. Please request a new one.');
+                }
+                setIsVerifying(false);
+            }, 1200);
+
+            return () => clearTimeout(timer);
+        }
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && session && mounted) {
+                setIsVerifying(false);
+                setCodeError(null);
             }
         });
-    }, []);
+
+        verifyRecoveryState();
+
+        return () => {
+            mounted = false;
+            subscription.unsubscribe();
+        };
+    }, [code]);
 
     const strength = calcStrength(password);
 
@@ -114,6 +158,7 @@ export function useResetPassword() {
         error,
         status,
         codeError,
+        isVerifying,
         submit,
     };
 }

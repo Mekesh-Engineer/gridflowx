@@ -337,18 +337,18 @@ const overrideSchema = z.object({
 | Service | Responsibilities | Dependencies |
 | :--- | :--- | :--- |
 | **connection_manager.py** | Manages active WebSocket connections for edge and client browser, broadcasts updates | FastAPI WebSockets |
-| **relays.py** | Processes relay overrides, manages override timers, validates safety envelopes | Firebase Admin SDK, WebSockets |
-| **alerts.py** | Creates, reads, and acknowledges alert documents in Firestore | Firebase Admin SDK |
-| **agent/** | Runs predictive tools and calculates optimization decisions | Python ML runtimes (LSTM, ARIMA) |
+| **relays_router.py** | Processes relay overrides, manages override timers, validates safety envelopes | Supabase Client, WebSockets |
+| **alerts_router.py** | Creates, reads, and acknowledges alert records in Supabase | Supabase Client |
+| **agentic-ai/ (LangGraph)** | Runs predictive tools, Ollama Cloud dual-model inference, and Pareto optimization | LangGraph 0.2.28, Ollama Cloud |
 
 ## 1.10 Database Integration
 
-### Firestore
-- **`alerts`** — Read unacknowledged alerts, update acknowledgment status
-- **`relayStates`** — Read current relay states, update on override
-- **`audit_logs`** — Insert MANUAL_RELAY_OVERRIDE, EMERGENCY_SHUTDOWN, ALERT_ACKNOWLEDGED actions
-- **`systemConfigurations`** — Read safety thresholds for display
-- **`telemetry`** — Query latest telemetry document for status panels and chart plots
+### Supabase PostgreSQL
+- **`alerts`** — Read unacknowledged alerts, update acknowledgment status via RLS
+- **`relay_audit`** — Read current relay states, record override latches with actor attribution
+- **`audit_logs`** — Insert MANUAL_RELAY_OVERRIDE, EMERGENCY_SHUTDOWN, ALERT_ACKNOWLEDGED actions with SHA-256 hash
+- **`system_configurations`** — Read safety thresholds and dynamic calibration setpoints
+- **`telemetry`** — Query latest telemetry records for status panels and chart plots with Supabase Realtime WAL replication
 
 ## 1.11 Real-Time Communication
 
@@ -721,7 +721,7 @@ interface AgentState {
 
 | Document | Purpose |
 | :--- | :--- |
-| [14_StateManagement.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/14_StateManagement.md) | Zustand store implementations |
-| [16_User_Journey_Flows.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/16_User_Journey_Flows.md) | Operator daily monitoring flow |
-| [API_Contract.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/API_Contract.md) | API endpoint specifications |
-| [Database_Schema.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/Database_Schema.md) | Database table schemas |
+| [12_State_Management.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/12_State_Management.md) | Zustand store implementations |
+| [07_User_Journey_Flows.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/07_User_Journey_Flows.md) | Operator daily monitoring flow |
+| [25_API_Contract.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/25_API_Contract.md) | API endpoint specifications |
+| [17_Database_Schema.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/17_Database_Schema.md) | Database table schemas |

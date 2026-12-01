@@ -185,8 +185,8 @@
 
 | Chart | Type | Data Source | Purpose |
 | :--- | :--- | :--- | :--- |
-| Solar Generation vs Load | Dual-axis area chart | Firestore telemetry collection | Compare generation and consumption patterns |
-| Battery SoC History | Area chart with threshold lines | Firestore telemetry collection | Track SoC trends and shedding thresholds |
+| Solar Generation vs Load | Dual-axis area chart | Supabase `telemetry` table | Compare generation and consumption patterns |
+| Battery SoC History | Area chart with threshold lines | Supabase `telemetry` table | Track SoC trends and shedding thresholds |
 | Energy Balance | Stacked bar chart | Computed from telemetry | Solar vs Grid vs Battery contribution breakdown |
 | Self-Sufficiency Trend | Line chart with percentage | Computed metric | Track grid independence over time |
 
@@ -234,7 +234,7 @@
 
 | Function | Description |
 | :--- | :--- |
-| **Historical Query** | Query Firestore with configurable date range and resolution |
+| **Historical Query** | Query Supabase PostgreSQL with configurable date range and resolution |
 | **Forecast Overlay** | Toggle predicted vs actual overlay on any telemetry chart |
 | **Cross-Site Comparison** | Side-by-side performance comparison of multiple sites |
 | **Anomaly Highlighting** | Automatically highlight periods where anomaly scores exceeded thresholds |
@@ -259,7 +259,7 @@
 
 | Store | Usage |
 | :--- | :--- |
-| **Firebase Firestore** | `telemetry` collection queries for analytics charts, and `alerts` collection for audit logs. |
+| **Supabase PostgreSQL** | `telemetry` table queries for analytics charts, and `alerts` table for audit logs. |
 
 ## 2.7 Performance Requirements
 
@@ -404,7 +404,7 @@
 | Template | Description | Data Source |
 | :--- | :--- | :--- |
 | Daily Operations Summary | KPIs, alerts, overrides for the day | Telemetry + Alerts |
-| Weekly Energy Report | Generation, consumption, efficiency trends | Firestore telemetry documents |
+| Weekly Energy Report | Generation, consumption, efficiency trends | Supabase `telemetry` and `energy_metrics` tables |
 | Monthly Performance Review | Full performance metrics with AI accuracy | All data sources |
 | Carbon Displacement Report | Environmental impact metrics | Computed from telemetry |
 | Team Performance Report | Operator metrics and response times | Audit logs + telemetry |
@@ -504,6 +504,6 @@
 
 | Document | Purpose |
 | :--- | :--- |
-| [02_Features_and_Functionality.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/02_Features_and_Functionality.md) | Feature requirements |
-| [08_Agent_Workflows.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/08_Agent_Workflows.md) | AI workflow definitions |
-| [18_Performance_Benchmarking.md](file:///e:/Projects/Full%20Stack%20Project/2026/GridFlowX/Docs/18_Performance_Benchmarking.md) | Performance targets |
+| [03_Features_and_Functionality.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/03_Features_and_Functionality.md) | Feature requirements |
+| [21_Agent_Workflows.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/21_Agent_Workflows.md) | AI workflow definitions |
+| [30_Performance_Benchmarking.md](file:///e:/Projects/Full%20Stack%20Project/2026/gridflowx/gridflowx-app1/docs/30_Performance_Benchmarking.md) | Performance targets |

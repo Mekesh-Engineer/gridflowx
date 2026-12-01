@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, RefreshCw, Home, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+import { modalVariants } from '@/lib/motion';
 
 export default function DashboardError({
   error,
@@ -12,14 +14,30 @@ export default function DashboardError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [isRetrying, setIsRetrying] = useState(false);
+
   useEffect(() => {
     // Log the error for client diagnostics
     console.error('[Dashboard Error Boundary]', error);
   }, [error]);
 
+  const handleRetry = () => {
+    setIsRetrying(true);
+    setTimeout(() => {
+      reset();
+      setIsRetrying(false);
+    }, 400);
+  };
+
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-5 shadow-2xl">
+      <motion.div
+        variants={modalVariants}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        className="max-w-md w-full p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-5 shadow-2xl gpu-accelerated"
+      >
         <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
           <AlertTriangle className="w-7 h-7" />
         </div>
@@ -42,20 +60,21 @@ export default function DashboardError({
 
         <div className="flex items-center justify-center gap-3 pt-2">
           <Button
-            onClick={() => reset()}
+            onClick={handleRetry}
+            disabled={isRetrying}
             variant="default"
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 h-9 px-4"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 h-9 px-4 active:scale-95 transition-transform"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Retry Connection
+            <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
+            {isRetrying ? 'Reconnecting...' : 'Retry Connection'}
           </Button>
 
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="border-zinc-700 hover:bg-zinc-800 text-zinc-300 gap-1.5 h-9 px-4"
+            className="border-zinc-700 hover:bg-zinc-800 text-zinc-300 gap-1.5 h-9 px-4 active:scale-95 transition-transform"
           >
             <Link href="/dashboard">
               <Home className="w-3.5 h-3.5" />
@@ -63,7 +82,7 @@ export default function DashboardError({
             </Link>
           </Button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

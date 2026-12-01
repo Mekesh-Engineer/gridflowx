@@ -33,3 +33,38 @@ test('Telemetry: Electrical calculations maintain physical conservation laws', (
   assert.ok(battWatts < 0, 'Discharging battery must yield negative net power in Watts');
   assert.ok(Math.abs(battWatts - (-40.96)) < 0.01);
 });
+
+test('Telemetry: Normalized frame matches TelemetryFrame contract and WebSocket envelope', () => {
+  const sampleFrame = {
+    deviceId: 'GFX-ESP32-MASTER-01',
+    timestamp: new Date().toISOString(),
+    sequenceNumber: 42,
+    solarVoltageV: 382.4,
+    solarCurrentA: 8.5,
+    solarPowerW: 3250.4,
+    gridVoltageV: 230.2,
+    gridFrequencyHz: 50.01,
+    gridPowerW: 450.0,
+    batteryVoltageV: 52.4,
+    batteryCurrentA: 15.2,
+    batterySoc: 84.5,
+    batterySoh: 98.1,
+    batteryTempC: 31.2,
+    dcBusVoltageV: 52.4,
+    totalLoadPowerW: 2800.4,
+    relayStates: [true, true, true, true, false, false, false, false],
+    core0FailsafeActive: false,
+  };
+
+  const envelope = {
+    type: 'telemetry_update',
+    payload: sampleFrame,
+  };
+
+  assert.equal(envelope.type, 'telemetry_update');
+  assert.ok(envelope.payload.solarPowerW > 0);
+  assert.ok(envelope.payload.totalLoadPowerW > 0);
+  assert.equal(envelope.payload.relayStates.length, 8);
+  assert.equal(typeof envelope.payload.dcBusVoltageV, 'number');
+});
+

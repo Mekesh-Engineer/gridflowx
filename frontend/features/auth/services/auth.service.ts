@@ -103,7 +103,7 @@ export const logoutService = logout;
  */
 export async function sendPasswordResetService(email: string): Promise<void> {
   const redirectTo = typeof window !== 'undefined'
-    ? `${window.location.origin}/login`
+    ? `${window.location.origin}/auth/callback?next=/reset-password`
     : undefined;
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
   if (error) throw error;

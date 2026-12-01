@@ -1,23 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 
 // ============================================================================
-// Next.js Edge Middleware — Edge Security & Route Shielding
+// Next.js Edge Middleware — Supabase Auth Session Shield & Security Gateway
 // ============================================================================
-
-const PUBLIC_EXACT_PATHS = new Set([
-  '/',
-  '/about',
-  '/contact',
-  '/developers',
-  '/explorer',
-  '/features',
-  '/how-it-works',
-  '/pricing',
-  '/status',
-  '/privacy',
-  '/terms',
-]);
 
 const GUEST_ONLY_PATHS = new Set([
   '/login',
@@ -26,56 +13,98 @@ const GUEST_ONLY_PATHS = new Set([
   '/reset-password',
 ]);
 
-export function middleware(request: NextRequest) {
+const PROTECTED_PREFIXES = [
+  '/dashboard',
+  '/admin',
+  '/operator',
+  '/supervisor',
+  '/profile',
+  '/settings',
+  '/my-tickets',
+];
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Static assets and internal next routes bypass edge middleware
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
+    pathname.startsWith('/auth/callback') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
   }
 
-  // 2. Prepare response with security headers
-  const response = NextResponse.next();
-  
-  // Security Headers (OWASP Top 10 hardening)
+  // 2. Prepare baseline response with security headers (OWASP Top 10 hardening)
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+
   response.headers.set('X-DNS-Prefetch-Control', 'on');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
 
-  // 3. Check for session cookie if present
-  const sessionCookie = request.cookies.get('__session')?.value || request.cookies.get('gridflowx_session')?.value;
+  // 3. Initialize Supabase SSR client for cookie extraction and refresh
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://esdsdkxwgjwambmomcha.supabase.co';
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    'sb_publishable_4bylAPK4v_2RjPWN9Rx_wg_0wLu54Dd';
 
-  const isPublicPath = PUBLIC_EXACT_PATHS.has(pathname);
-  const isGuestPath = GUEST_ONLY_PATHS.has(pathname);
-  const isProtectedPath = pathname.startsWith('/dashboard') ||
-                          pathname.startsWith('/admin') ||
-                          pathname.startsWith('/operator') ||
-                          pathname.startsWith('/supervisor') ||
-                          pathname.startsWith('/profile') ||
-                          pathname.startsWith('/settings') ||
-                          pathname.startsWith('/my-tickets');
+  let user = null;
 
-  // If authenticated user visits guest-only path (/login, /register), redirect to dashboard
-  if (isGuestPath && sessionCookie && sessionCookie !== 'unauthenticated') {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
+
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch (authError) {
+    // If Supabase is temporarily unreachable, allow graceful continuation
+    console.warn('[Middleware] Supabase getUser non-fatal check error:', authError);
   }
 
-  // If session cookie is explicitly empty or unauthenticated on a protected path, redirect to login
-  if (isProtectedPath && sessionCookie === 'unauthenticated') {
+  const isGuestPath = GUEST_ONLY_PATHS.has(pathname);
+  const isProtectedPath = PROTECTED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+
+  // 4. Authenticated users visiting guest-only paths are redirected to dashboard
+  if (isGuestPath && user) {
+    const dashboardUrl = new URL('/dashboard', request.url);
+    return NextResponse.redirect(dashboardUrl);
+  }
+
+  // 5. Unauthenticated users visiting protected paths are redirected to login with safe return URL
+  if (isProtectedPath && !user) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirectTo', pathname);
+    // Sanitize destination to prevent open redirect vulnerabilities
+    const safeRedirect = pathname.startsWith('/') && !pathname.startsWith('//') ? pathname : '/dashboard';
+    loginUrl.searchParams.set('redirectTo', safeRedirect);
     return NextResponse.redirect(loginUrl);
   }
 
   return response;
 }
-
 
 export const config = {
   matcher: [

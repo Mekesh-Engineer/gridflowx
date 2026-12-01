@@ -84,30 +84,50 @@ class TelemetryService:
         frame = {
             "deviceId": self.device_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "sequenceNumber": t,
+            # Dual-keyed: standard TypeScript TelemetryFrame & legacy aliases
             "gridVoltage": grid_voltage,
+            "gridVoltageV": grid_voltage,
             "gridCurrent": grid_current,
+            "gridCurrentA": grid_current,
             "gridFrequency": grid_freq,
+            "gridFrequencyHz": grid_freq,
             "gridPower": grid_power,
+            "gridPowerW": grid_power,
             "solarVoltage": solar_voltage,
+            "solarVoltageV": solar_voltage,
             "solarCurrent": solar_current,
+            "solarCurrentA": solar_current,
             "solarPower": solar_power,
+            "solarPowerW": solar_power,
             "solarIrradiance": irradiance,
             "batteryVoltage": battery_voltage,
+            "batteryVoltageV": battery_voltage,
             "batteryCurrent": battery_current,
+            "batteryCurrentA": battery_current,
             "batteryPower": round(battery_power, 1),
+            "batteryPowerW": round(battery_power, 1),
             "batterySoc": round(self.battery_soc, 1),
             "batterySoh": self.battery_soh,
             "batteryTemp": self.battery_temp,
+            "batteryTempC": self.battery_temp,
             "loadVoltage": load_voltage,
+            "loadVoltageV": load_voltage,
             "loadCurrent": load_current,
+            "loadCurrentA": load_current,
             "loadPower": load_power,
+            "loadPowerW": load_power,
+            "totalLoadPowerW": load_power,
+            "dcBusVoltageV": round(battery_voltage, 2),
             "tier1LoadW": t1,
             "tier2LoadW": t2,
             "tier3LoadW": t3,
             "tier4LoadW": t4,
             "relayStates": list(self.relay_states),
+            "core0FailsafeActive": False,
             "isIslanded": False,
             "ambientTemp": 28.5,
+            "ambientTempC": 28.5,
         }
         return frame
 
@@ -122,7 +142,15 @@ async def microgrid_physics_simulator():
             frame = telemetry_service._generate_frame()
             telemetry_service.latest_frame = frame
             telemetry_repo.save_telemetry(frame)
+            
+            # Broadcast normalized envelope to all connected WebSockets
+            envelope = {
+                "type": "telemetry_update",
+                "payload": frame,
+            }
+            await ws_manager.broadcast_all(envelope)
+            # Also maintain raw frame broadcast on specific telemetry channel for legacy listeners
             await ws_manager.broadcast(frame, channel="telemetry")
-        except Exception as e:
+        except Exception:
             pass
         await asyncio.sleep(1.0)

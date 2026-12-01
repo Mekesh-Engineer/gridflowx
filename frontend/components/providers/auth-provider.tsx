@@ -21,39 +21,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isInitialized, setIsInitialized] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
 
-  useEffect(() => {
-    // 1. Load the initial session from Supabase (SSR cookie or localStorage)
-    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
-      setSession(initialSession);
-      if (initialSession?.user) {
-        await hydrateUser(initialSession.user);
-      } else {
-        applyDevSessionFallback();
-      }
-      setIsInitialized(true);
-    });
+  const applyDevSessionFallback = React.useCallback(() => {
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const devSession =
+      typeof window !== 'undefined' ? localStorage.getItem('gridflowx-dev-session') : null;
 
-    // 2. Subscribe to future auth state changes (login, logout, token refresh)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, newSession) => {
-        setSession(newSession);
-        try {
-          if (newSession?.user) {
-            await hydrateUser(newSession.user);
-          } else {
-            applyDevSessionFallback();
-          }
-        } catch (err) {
-          console.error('Error syncing auth state:', err);
-          if (!newSession?.user) applyDevSessionFallback();
-        }
+    if (process.env.NODE_ENV === 'development' && isLocalhost && devSession) {
+      try {
+        const parsed = JSON.parse(devSession);
+        setUser(parsed);
+      } catch {
+        clearUser();
       }
-    );
-
-    return () => subscription.unsubscribe();
+    } else {
+      clearUser();
+    }
   }, [setUser, clearUser]);
 
-  async function hydrateUser(supabaseUser: User) {
+  const hydrateUser = React.useCallback(async (supabaseUser: User) => {
     let profile: any;
     try {
       profile = await syncUserProfile(supabaseUser);
@@ -87,26 +74,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     setUser(authUser);
-  }
+  }, [setUser]);
 
-  function applyDevSessionFallback() {
-    const isLocalhost =
-      typeof window !== 'undefined' &&
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    const devSession =
-      typeof window !== 'undefined' ? localStorage.getItem('gridflowx-dev-session') : null;
+  useEffect(() => {
+    let isMounted = true;
 
-    if (process.env.NODE_ENV === 'development' && isLocalhost && devSession) {
-      try {
-        const parsed = JSON.parse(devSession);
-        setUser(parsed);
-      } catch {
-        clearUser();
+    // 1. Subscribe to auth state changes (handles INITIAL_SESSION, SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, newSession) => {
+        if (!isMounted) return;
+        setSession(newSession);
+
+        if (event === 'SIGNED_OUT' || !newSession?.user) {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('gridflowx-dev-session');
+          }
+          clearUser();
+          setIsInitialized(true);
+          return;
+        }
+
+        try {
+          await hydrateUser(newSession.user);
+        } catch (err) {
+          console.error('Error hydrating authenticated user:', err);
+        } finally {
+          if (isMounted) setIsInitialized(true);
+        }
       }
-    } else {
-      clearUser();
-    }
-  }
+    );
+
+    // 2. Initial session fallback check in case onAuthStateChange does not fire immediately
+    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
+      if (!isMounted) return;
+      if (initialSession?.user) {
+        setSession(initialSession);
+        try {
+          await hydrateUser(initialSession.user);
+        } catch (err) {
+          console.error('Error in initial session hydration:', err);
+        }
+      } else {
+        applyDevSessionFallback();
+      }
+      if (isMounted) setIsInitialized(true);
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, [hydrateUser, applyDevSessionFallback, clearUser]);
 
   return (
     <AuthContext.Provider value={{ isInitialized, session }}>

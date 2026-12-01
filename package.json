@@ -24,7 +24,7 @@
     "test:ws": "py test/test_ws.py",
     "test:all": "node --test test/unit/*.test.mjs test/integration/*.test.mjs && py test/test_backend_suite.py && py test/test_ai_suite.py && py test/test_query_router.py && py -m unittest discover -s agentic-ai/tests -p \"test_*.py\" && py -m unittest discover -s backend/tests -p \"test_*.py\"",
     "format": "prettier --write \"frontend/**/*.{ts,tsx,css,json}\"",
-    "clean": "rimraf frontend/.next frontend/out frontend/node_modules node_modules"
+    "clean": "rimraf .next frontend/.next frontend/out frontend/node_modules node_modules"
   },
   "keywords": [
     "microgrid",

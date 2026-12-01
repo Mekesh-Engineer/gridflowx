@@ -21,6 +21,16 @@ import React, { Suspense } from 'react';
 function ResetPasswordForm() {
     const rp = useResetPassword();
 
+    // Verifying recovery credentials
+    if (rp.isVerifying) {
+        return (
+            <div className="flex flex-col items-center text-center space-y-4 py-12" role="status" aria-live="polite">
+                <Loader2 className="w-8 h-8 animate-spin text-[var(--color-primary)]" />
+                <p className="text-sm font-semibold text-[var(--text-muted)]">Verifying recovery credentials...</p>
+            </div>
+        );
+    }
+
     // Invalid / expired link
     if (rp.codeError) {
         return (

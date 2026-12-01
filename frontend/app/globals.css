@@ -2,6 +2,7 @@
 @import "../styles/variables.css";
 @import "../styles/base.css";
 @import "../styles/animations.css";
+@import "../styles/motion.css";
 @import "../styles/utilities.css";
 
 @custom-variant dark (&:is(.dark *));

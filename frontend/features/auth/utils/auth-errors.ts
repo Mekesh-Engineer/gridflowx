@@ -1,20 +1,77 @@
-export function mapAuthError(codeOrMsg: string, defaultMessage = 'An unexpected authentication error occurred.'): string {
-  const lower = (codeOrMsg || '').toLowerCase();
-  if (lower.includes('invalid login') || lower.includes('invalid_grant') || lower.includes('invalid credential') || lower.includes('wrong-password') || lower.includes('user-not-found')) {
+/**
+ * Maps Supabase Auth errors and codes to clear, user-friendly feedback
+ * without exposing internal system details or database traces.
+ */
+export function mapAuthError(
+  codeOrMsg?: string | null,
+  message?: string | null,
+  defaultMessage = 'An unexpected authentication error occurred. Please try again.'
+): string {
+  const code = (codeOrMsg || '').toLowerCase();
+  const msg = (message || '').toLowerCase();
+  const combined = `${code} ${msg}`.trim();
+
+  if (
+    combined.includes('invalid login') ||
+    combined.includes('invalid_grant') ||
+    combined.includes('invalid credential') ||
+    combined.includes('invalid_credentials') ||
+    combined.includes('wrong-password') ||
+    combined.includes('user-not-found')
+  ) {
     return 'Invalid email or password.';
   }
-  if (lower.includes('user already registered') || lower.includes('email-already-in-use') || lower.includes('already exists')) {
+
+  if (
+    combined.includes('user already registered') ||
+    combined.includes('email-already-in-use') ||
+    combined.includes('already exists') ||
+    combined.includes('user_already_exists')
+  ) {
     return 'An account with this email already exists.';
   }
-  if (lower.includes('weak-password') || lower.includes('password should be at least')) {
-    return 'Password should be at least 6 characters.';
-  }
-  if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('too-many-requests')) {
-    return 'Too many attempts. Please try again in a few moments.';
-  }
-  if (lower.includes('email not confirmed')) {
+
+  if (
+    combined.includes('email not confirmed') ||
+    combined.includes('email_not_confirmed') ||
+    combined.includes('unconfirmed email')
+  ) {
     return 'Please confirm your email address before logging in.';
   }
-  return codeOrMsg || defaultMessage;
+
+  if (
+    combined.includes('rate limit') ||
+    combined.includes('too many requests') ||
+    combined.includes('too-many-requests') ||
+    combined.includes('over_email_send_rate_limit')
+  ) {
+    return 'Too many attempts. Please wait a few moments before trying again.';
+  }
+
+  if (
+    combined.includes('weak-password') ||
+    combined.includes('weak_password') ||
+    combined.includes('password should be at least')
+  ) {
+    return 'Password must be at least 8 characters with required complexity.';
+  }
+
+  if (
+    combined.includes('token is expired') ||
+    combined.includes('otp_expired') ||
+    combined.includes('invalid or expired')
+  ) {
+    return 'This verification or password reset link has expired. Please request a new one.';
+  }
+
+  if (
+    combined.includes('network') ||
+    combined.includes('fetch failed') ||
+    combined.includes('failed to fetch')
+  ) {
+    return 'Network connection error. Please check your internet connection.';
+  }
+
+  return message || codeOrMsg || defaultMessage;
 }
 

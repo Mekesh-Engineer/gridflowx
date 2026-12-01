@@ -1,0 +1,151 @@
+/**
+ * ============================================================================
+ * GridFlowX Motion CSS & Micro-Interaction Engine
+ * ============================================================================
+ * Standardized GPU-accelerated utility transitions, skeleton pulse waves,
+ * glowing aura keyframes, and @media (prefers-reduced-motion) compliance.
+ */
+
+/* ============================================================================
+   1. EASING & TIMING CSS VARIABLES
+   ============================================================================ */
+:root {
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-natural: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  --dur-instant: 80ms;
+  --dur-micro: 120ms;
+  --dur-fast: 180ms;
+  --dur-standard: 240ms;
+  --dur-smooth: 320ms;
+  --dur-emphasis: 420ms;
+}
+
+/* ============================================================================
+   2. SMOOTH ACCELERATED UTILITIES
+   ============================================================================ */
+
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+.transition-smooth {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-timing-function: var(--ease-standard);
+  transition-duration: var(--dur-standard);
+}
+
+.transition-fast {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-timing-function: var(--ease-emphasized);
+  transition-duration: var(--dur-fast);
+}
+
+.transition-micro {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-timing-function: var(--ease-standard);
+  transition-duration: var(--dur-micro);
+}
+
+/* ============================================================================
+   3. PROGRESSIVE SKELETON SHIMMER WAVE
+   ============================================================================ */
+
+@keyframes skeletonWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 37%,
+    rgba(255, 255, 255, 0.03) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeletonWave 1.8s ease-in-out infinite;
+}
+
+.light .skeleton-shimmer,
+:root:not(.dark) .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.04) 25%,
+    rgba(0, 0, 0, 0.08) 37%,
+    rgba(0, 0, 0, 0.04) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeletonWave 1.8s ease-in-out infinite;
+}
+
+/* ============================================================================
+   4. BREATHING GLOW / CRITICAL TELEMETRY PULSE
+   ============================================================================ */
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.08);
+  }
+}
+
+.pulse-critical {
+  animation: pulseGlow 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ============================================================================
+   5. AI CHAT STREAMING CURSOR
+   ============================================================================ */
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background-color: var(--color-primary, #10b981);
+  animation: cursorBlink 0.8s ease-in-out infinite;
+}
+
+/* ============================================================================
+   6. REDUCED MOTION OVERRIDES (WCAG AAA Compliant)
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton-shimmer {
+    animation: none !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .pulse-critical,
+  .streaming-cursor {
+    animation: none !important;
+  }
+}

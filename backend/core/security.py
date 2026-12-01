@@ -24,6 +24,11 @@ class SecurityManager:
         """
         from backend.integrations.supabase_integration import supabase_integration
         if not authorization:
+            if not settings.dev_bypass_auth:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Missing Authorization header."
+                )
             return {
                 "uid": "dev-operator-01",
                 "email": "operator@gridflowx.io",

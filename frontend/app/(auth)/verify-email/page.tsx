@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
 export default function VerifyEmailPage() {
-  const { resendVerification } = useAuth();
+  const { resendVerification, logout } = useAuth();
   const [resendLoading, setResendLoading] = useState(false);
 
   useEffect(() => {
@@ -45,12 +45,13 @@ export default function VerifyEmailPage() {
       </div>
       
       <div className="flex flex-col gap-4 w-full">
-        <Link 
-          href="/login" 
-          className="w-full flex justify-center items-center py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-focus)] text-[var(--text-inverse)] shadow-lg shadow-[var(--color-primary)]/20 hover:shadow-[var(--color-primary)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] transition-all text-center"
+        <button 
+          type="button"
+          onClick={logout}
+          className="w-full flex justify-center items-center py-3 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-focus)] text-[var(--text-inverse)] shadow-lg shadow-[var(--color-primary)]/20 hover:shadow-[var(--color-primary)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] transition-all text-center cursor-pointer"
         >
           Back to login
-        </Link>
+        </button>
       </div>
       
       <p className="text-center text-sm text-[var(--text-muted)] mt-2">
